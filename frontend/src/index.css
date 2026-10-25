@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* ── Design tokens ────────────────────────────────────────────── */
+@theme {
+  --color-surface: #f8f9fc;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #f0f2f7;
+  --color-surface-overlay: rgba(255, 255, 255, 0.92);
+
+  --color-border: #e2e5ed;
+  --color-border-subtle: #eef0f5;
+
+  --color-text-primary: #1a1d26;
+  --color-text-secondary: #5c6170;
+  --color-text-muted: #9198a8;
+
+  --color-accent: #4f6ef7;
+  --color-accent-hover: #3d5ce5;
+  --color-accent-light: #eef1fe;
+
+  --color-agent-planning: #3b82f6;
+  --color-agent-coding: #10b981;
+  --color-agent-review: #8b5cf6;
+  --color-agent-testing: #f59e0b;
+  --color-agent-debugging: #ef4444;
+  --color-agent-docs: #14b8a6;
+  --color-agent-orchestrator: #d97706;
+
+  --color-status-working: #10b981;
+  --color-status-idle: #9198a8;
+  --color-status-blocked: #f59e0b;
+  --color-status-completed: #3b82f6;
+  --color-status-failed: #ef4444;
+
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --color-success: #10b981;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+}
+
+/* ── Base ─────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  height: 100vh;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* ── Animations ───────────────────────────────────────────────── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes typing {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-typing {
+  animation: typing 1.2s ease-in-out infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* ── Pixel art crisp rendering ────────────────────────────────── */
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
