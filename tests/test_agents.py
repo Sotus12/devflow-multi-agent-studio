@@ -514,6 +514,25 @@ def test_testing_agent_rejects_broken_asset_link_or_unbundled_imports(tmp_path):
     assert bad_syntax["test_results"]["passed"] is False
     assert "JavaScript syntax error" in bad_syntax["test_results"]["stdout"]
 
+    (tmp_path / "index.html").write_text(
+        '<html><body><div class="timer">25:00</div><script src="mismatch.js"></script></body></html>',
+        encoding="utf-8",
+    )
+    (tmp_path / "broken.js").unlink()
+    (tmp_path / "mismatch.js").write_text("document.getElementById('timer').textContent = '25:00';", encoding="utf-8")
+    dom_mismatch = testing_agent.run_testing_agent(_state(str(tmp_path)))
+    assert dom_mismatch["test_results"]["passed"] is False
+    assert "DOM ID mismatch" in dom_mismatch["test_results"]["stdout"]
+    assert "timer" in dom_mismatch["test_results"]["stdout"]
+
+    (tmp_path / "index.html").write_text(
+        '<html><body><div id="timer">25:00</div><button id="pause" disabled>Pause</button><script src="mismatch.js"></script></body></html>',
+        encoding="utf-8",
+    )
+    disabled_lock = testing_agent.run_testing_agent(_state(str(tmp_path)))
+    assert disabled_lock["test_results"]["passed"] is False
+    assert "disabled" in disabled_lock["test_results"]["stdout"].lower()
+
 
 def test_developer_agent_batches_large_structures_with_cross_file_context(monkeypatch, tmp_path):
     import backend.tools.file_tools as file_tools

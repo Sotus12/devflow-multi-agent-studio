@@ -127,15 +127,20 @@ def _validate_static_web_project(project_root: Path, discovered) -> dict[str, An
             ),
         }
 
-    # Syntax-check generated JavaScript files when Node.js is available
+    # Syntax-check generated JavaScript files and validate DOM/button wiring
+    all_js_code = "\n".join(re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, flags=re.IGNORECASE))
     node_bin = shutil.which("node") or shutil.which("node.exe")
-    if node_bin:
-        for directory, filenames in discovered:
-            for filename in sorted(filenames):
-                if not filename.endswith(".js") or "test" in filename.lower() or "tests" in directory.parts:
-                    continue
-                js_path = (directory / filename).resolve()
-                rel_js = js_path.relative_to(project_root.resolve()).as_posix()
+    for directory, filenames in discovered:
+        for filename in sorted(filenames):
+            if not filename.endswith(".js") or "test" in filename.lower() or "tests" in directory.parts:
+                continue
+            js_path = (directory / filename).resolve()
+            rel_js = js_path.relative_to(project_root.resolve()).as_posix()
+            try:
+                all_js_code += "\n" + js_path.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                pass
+            if node_bin:
                 check = execute_command(f'"{node_bin}" --check "{rel_js}"', cwd=str(project_root), timeout=15)
                 if check.get("exit_code", 0) != 0:
                     return {
@@ -143,6 +148,35 @@ def _validate_static_web_project(project_root: Path, discovered) -> dict[str, An
                         "stdout": check.get("stdout", ""),
                         "stderr": f"JavaScript syntax error in {rel_js}:\n{check.get('stderr', '')}",
                     }
+
+    # Check DOM ID consistency between HTML and JS selectors
+    defined_ids = set(re.findall(r"""\bid\s*=\s*["']([^"']+)["']""", html, flags=re.IGNORECASE))
+    defined_ids.update(re.findall(r"""\bid\s*=\s*\\?["']([^"']+)\\?["']""", all_js_code, flags=re.IGNORECASE))
+    defined_ids.update(re.findall(r"""\.id\s*=\s*["']([^"']+)["']""", all_js_code))
+    queried_ids = set(re.findall(r"""getElementById\(\s*["']([^"']+)["']\s*\)""", all_js_code))
+    queried_ids.update(re.findall(r"""querySelector\(\s*["']#([A-Za-z_][A-Za-z0-9_-]*)["']\s*\)""", all_js_code))
+    missing_dom_ids = sorted(qid for qid in queried_ids if qid not in defined_ids)
+    if missing_dom_ids:
+        return {
+            "exit_code": -1,
+            "stdout": "",
+            "stderr": (
+                f"DOM ID mismatch: JavaScript queries missing ID(s) {missing_dom_ids} not found in HTML "
+                f"(defined IDs: {sorted(defined_ids)}). Add matching id='...' attributes or fix JS selectors."
+            ),
+        }
+
+    # Check disabled buttons in HTML are actually managed in JS
+    if re.search(r"<button\b[^>]*\bdisabled\b", html, flags=re.IGNORECASE):
+        if ".disabled" not in all_js_code and "removeAttribute" not in all_js_code:
+            return {
+                "exit_code": -1,
+                "stdout": "",
+                "stderr": (
+                    "HTML marks <button> elements as disabled, but JavaScript never modifies `.disabled` "
+                    "or calls `removeAttribute('disabled')`, leaving controls permanently unclickable."
+                ),
+            }
 
     return {
         "exit_code": 0,
