@@ -1,5 +1,7 @@
 import subprocess
 import re
+import shlex
+import os
 from typing import Dict, Any
 
 
@@ -16,9 +18,23 @@ def execute_command(command: str, cwd: str = None, timeout: int = 60) -> Dict[st
         {"stdout": str, "stderr": str, "exit_code": int, "success": bool}
     """
     try:
+        if command.strip() == "echo" or command.strip().startswith("echo "):
+            return {
+                "stdout": command.strip()[len("echo"):].lstrip() + "\n",
+                "stderr": "",
+                "exit_code": 0,
+                "success": True,
+            }
+        command = command.strip()
+        if os.name == "nt" and command in {"npm test", "npm run build"}:
+            command_args = ["cmd.exe", "/d", "/c", command]
+        elif os.name == "nt" and (match := re.match(r'^"([^"]+)"\s+(.*)$', command)):
+            command_args = [match.group(1), *shlex.split(match.group(2))]
+        else:
+            command_args = shlex.split(command)
         result = subprocess.run(
-            command,
-            shell=True,
+            command_args,
+            shell=False,
             cwd=cwd,
             capture_output=True,
             text=True,
@@ -46,19 +62,6 @@ def execute_command(command: str, cwd: str = None, timeout: int = 60) -> Dict[st
         }
 
 
-def install_dependencies(project_path: str) -> Dict[str, Any]:
-    """
-    Run pip install -r requirements.txt in the given project directory.
-    Called by the Testing Agent before running tests.
-    Uses a longer timeout since installs can take time.
-    """
-    return execute_command(
-        "pip install -r requirements.txt",
-        cwd=project_path,
-        timeout=120
-    )
-
-
 def run_tests(project_path: str) -> Dict[str, Any]:
     """
     Run the pytest test suite in the given project directory.
@@ -74,7 +77,7 @@ def run_tests(project_path: str) -> Dict[str, Any]:
         }
     """
     result = execute_command(
-        "pytest -v --tb=short",
+        "python -m pytest -v --tb=short --rootdir=. --confcutdir=.",
         cwd=project_path,
         timeout=60
     )

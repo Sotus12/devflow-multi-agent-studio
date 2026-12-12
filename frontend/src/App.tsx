@@ -6,6 +6,7 @@ import { EngineeringPanel } from './components/EngineeringPanel/EngineeringPanel
 import { AgentDock } from './components/AgentDock/AgentDock';
 import { AgentModal } from './components/AgentModal';
 import { useWorkflow } from './hooks/useWorkflow';
+import { LandingPage } from './components/LandingPage';
 import type { SidebarItem } from './types';
 
 function App() {
@@ -15,8 +16,6 @@ function App() {
     setActiveTab,
     selectedAgentId,
     selectAgent,
-    pause,
-    stop,
     toggleFolder,
     formatTime,
     getAgent,
@@ -24,13 +23,44 @@ function App() {
     specialistAgents,
     backendOnline,
     isLiveMode,
+    showDashboard,
+    currentProjectId,
+    projects,
     isStarting,
+    isSendingTask,
+    errorMessage,
+    runProject,
+    stopProject,
+    llmConfigured,
+    llmProvider,
     startLiveProject,
+    openLiveProject,
+    sendFollowUpTask,
     switchToDemo,
+    backToProjects,
+    selectSidebarItem,
+    refreshProjects,
   } = useWorkflow();
 
   const [sidebarActive, setSidebarActive] = useState<SidebarItem>('workspace');
   const [inspectingAgentId, setInspectingAgentId] = useState<string | null>(null);
+
+  if (!showDashboard) {
+    return (
+      <LandingPage
+        projects={projects}
+        backendOnline={backendOnline}
+        llmConfigured={llmConfigured}
+        llmProvider={llmProvider}
+        isStarting={isStarting}
+        errorMessage={errorMessage}
+        onCreateProject={startLiveProject}
+        onOpenProject={(projectId) => void openLiveProject(projectId)}
+        onRefresh={() => void refreshProjects()}
+        onDemo={switchToDemo}
+      />
+    );
+  }
 
   const handleSelectAgent = (id: string) => {
     selectAgent(id);
@@ -47,18 +77,21 @@ function App() {
         status={state.status}
         elapsedTime={formatTime(state.elapsedTime)}
         backendOnline={backendOnline}
-        isLiveMode={isLiveMode}
         isStarting={isStarting}
-        onPause={pause}
-        onStop={stop}
         onStartProject={startLiveProject}
-        onSwitchToDemo={switchToDemo}
+        onBackHome={backToProjects}
       />
 
       {/* Main Content Area */}
       <div className="flex flex-1 overflow-hidden min-h-0">
         {/* Left Sidebar */}
-        <Sidebar active={sidebarActive} onSelect={setSidebarActive} />
+        <Sidebar
+          active={sidebarActive}
+          onSelect={(item: SidebarItem) => {
+            setSidebarActive(item);
+            selectSidebarItem(item);
+          }}
+        />
 
         {/* Center - Custom Pixel-Art Virtual Office */}
         <main className="flex-1 p-3 overflow-hidden flex flex-col min-w-0">
@@ -80,6 +113,13 @@ function App() {
           activityLog={state.activityLog}
           runLog={state.runLog}
           onToggleFolder={toggleFolder}
+          projectId={isLiveMode ? currentProjectId : null}
+          previewAvailable={state.previewAvailable ?? false}
+          runtime={state.runtime}
+          onRunProject={isLiveMode ? runProject : undefined}
+          onStopProject={isLiveMode ? stopProject : undefined}
+          onSendTask={isLiveMode ? sendFollowUpTask : undefined}
+          isSendingTask={isSendingTask}
         />
       </div>
 

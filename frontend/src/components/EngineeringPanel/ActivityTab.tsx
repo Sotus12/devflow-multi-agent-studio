@@ -16,6 +16,7 @@ interface ActivityTabProps {
 const roleColors: Record<AgentRole, string> = {
   orchestrator: '#d97706',
   planning: '#3b82f6',
+  architecture: '#6366f1',
   coding: '#10b981',
   review: '#8b5cf6',
   testing: '#f59e0b',

@@ -1,10 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Pause,
-  Play,
-  Square,
-  Sun,
-  Moon,
   Maximize2,
   Clock,
   Sparkles,
@@ -20,12 +15,9 @@ interface TopNavProps {
   status: WorkflowState['status'];
   elapsedTime: string;
   backendOnline: boolean;
-  isLiveMode: boolean;
   isStarting: boolean;
-  onPause: () => void;
-  onStop: () => void;
   onStartProject: (userInput: string) => Promise<void>;
-  onSwitchToDemo: () => void;
+  onBackHome: () => void;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
@@ -33,14 +25,10 @@ export const TopNav: React.FC<TopNavProps> = ({
   status,
   elapsedTime,
   backendOnline,
-  isLiveMode,
   isStarting,
-  onPause,
-  onStop,
   onStartProject,
-  onSwitchToDemo,
+  onBackHome,
 }) => {
-  const [isDark, setIsDark] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -101,7 +89,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4f6ef7] hover:bg-blue-600 text-white text-[13px] font-medium transition-all shadow-sm cursor-pointer"
           >
             <Plus size={15} />
-            <span>New Task</span>
+            <span>New Project</span>
           </button>
 
           {/* Backend Status Badge */}
@@ -136,56 +124,18 @@ export const TopNav: React.FC<TopNavProps> = ({
             </div>
           </div>
 
-          {/* Controls */}
           <div className="flex items-center gap-1.5 ml-1">
             <button
-              onClick={onPause}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[13px] font-medium transition-all shadow-xs cursor-pointer ${
-                status === 'paused'
-                  ? 'bg-amber-500 text-white border-amber-600 hover:bg-amber-600'
-                  : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50 hover:text-gray-900'
-              }`}
+              onClick={onBackHome}
+              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-[12px] font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900"
             >
-              {status === 'paused' ? (
-                <>
-                  <Play size={13} fill="currentColor" />
-                  Resume
-                </>
-              ) : (
-                <>
-                  <Pause size={13} fill="currentColor" />
-                  Pause
-                </>
-              )}
+              Projects
             </button>
-            <button
-              onClick={onStop}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[13px] font-medium transition-all shadow-xs cursor-pointer"
-            >
-              <Square size={12} fill="currentColor" />
-              Stop
-            </button>
-
-            {isLiveMode && (
-              <button
-                onClick={onSwitchToDemo}
-                className="text-[11px] text-gray-500 hover:text-gray-800 underline px-1 cursor-pointer"
-              >
-                Reset Demo
-              </button>
-            )}
           </div>
         </div>
 
         {/* Right - controls & user */}
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => setIsDark(!isDark)}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
-            title="Toggle theme"
-          >
-            {isDark ? <Moon size={17} /> : <Sun size={17} />}
-          </button>
           <button
             onClick={toggleFullscreen}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
@@ -211,7 +161,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#4f6ef7] flex items-center justify-center">
                   <Sparkles size={16} />
                 </div>
-                <h3 className="text-[15px] font-bold text-gray-900">Launch Multi-Agent Workflow</h3>
+                <h3 className="text-[15px] font-bold text-gray-900">Create a new project</h3>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -227,7 +177,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   Project Requirement
                 </label>
                 <p className="text-[12px] text-gray-500">
-                  Describe the software you want your 5 agents (Requirements, Architecture, Developer, Testing, Review) to build:
+                  Describe the project you want Planning, Architecture, Coding, Testing, and Code Review agents to build:
                 </p>
                 <textarea
                   value={prompt}
@@ -285,7 +235,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   ) : (
                     <>
                       <Sparkles size={14} />
-                      <span>Start Workflow</span>
+                      <span>Create Project</span>
                     </>
                   )}
                 </button>

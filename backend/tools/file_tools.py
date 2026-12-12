@@ -3,7 +3,9 @@ import shutil
 from typing import List
 
 # All file operations must stay inside this directory
-SAFE_ROOT = os.path.abspath("backend/projects")
+from backend.config import settings
+
+SAFE_ROOT = os.path.realpath(settings.PROJECTS_DIR)
 
 
 def _validate_path(path: str) -> str:
@@ -11,8 +13,12 @@ def _validate_path(path: str) -> str:
     Reject any path that escapes the safe project sandbox.
     Always call this before any file operation.
     """
-    abs_path = os.path.abspath(path)
-    if not abs_path.startswith(SAFE_ROOT):
+    abs_path = os.path.realpath(os.path.abspath(path))
+    try:
+        is_inside_root = os.path.commonpath([SAFE_ROOT, abs_path]) == SAFE_ROOT
+    except ValueError:
+        is_inside_root = False
+    if not is_inside_root:
         raise PermissionError(
             f"Access denied: '{path}' is outside the allowed directory '{SAFE_ROOT}'."
         )
@@ -70,7 +76,9 @@ def list_files(directory: str) -> List[str]:
     if not os.path.isdir(validated):
         raise NotADirectoryError(f"Not a directory: '{directory}'")
     result = []
-    for root, _, files in os.walk(validated):
+    ignored_directories = {".git", ".venv", ".pytest_cache", "__pycache__", "build", "dist", "node_modules", "venv"}
+    for root, directories, files in os.walk(validated):
+        directories[:] = [directory for directory in directories if directory not in ignored_directories]
         for file in files:
             abs_file = os.path.join(root, file)
             result.append(os.path.relpath(abs_file, validated))

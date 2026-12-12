@@ -3,8 +3,7 @@ import {
   LayoutDashboard,
   FolderOpen,
   Terminal,
-  Eye,
-  Settings,
+  Activity,
 } from 'lucide-react';
 import type { SidebarItem } from '../types';
 
@@ -17,8 +16,7 @@ const items: { id: SidebarItem; icon: React.ElementType; label: string }[] = [
   { id: 'workspace', icon: LayoutDashboard, label: 'Workspace' },
   { id: 'files', icon: FolderOpen, label: 'Files' },
   { id: 'terminal', icon: Terminal, label: 'Terminal' },
-  { id: 'preview', icon: Eye, label: 'Preview' },
-  { id: 'settings', icon: Settings, label: 'Settings' },
+  { id: 'activity', icon: Activity, label: 'Activity' },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({ active, onSelect }) => {

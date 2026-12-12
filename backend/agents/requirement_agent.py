@@ -10,21 +10,35 @@ def run_requirement_agent(state: Dict[str, Any]) -> Dict[str, Any]:
     functional/non-functional requirements, and an actionable task list.
     """
     user_input = state.get("user_input", "")
+    current_task = state.get("current_task", "")
+    existing_requirements = state.get("requirements", {})
 
     prompt = f"""
 You are a senior software engineer analyzing a project requirement.
 
-User requirement: "{user_input}"
+Original project request:
+{user_input}
 
-Produce a JSON object with exactly these keys:
+Follow-up request (empty for a new project):
+{current_task or "(none)"}
+
+Existing cumulative requirements:
+{json.dumps(existing_requirements, indent=2)}
+
+For a follow-up, preserve the original product and every still-relevant existing
+requirement. Treat the follow-up as an incremental change, not a replacement
+project. Return the complete cumulative requirements and tasks after applying
+the follow-up. For a new project, derive them from the original project request.
+
+Produce a comprehensive, actionable JSON specification capturing all requested features, UI views, data entities, validations, and edge cases with exactly these keys:
 {{
     "title": "short project title",
-    "description": "one paragraph description",
+    "description": "concise technical overview",
     "user_stories": ["As a user, I want...", ...],
     "functional_requirements": ["The system must...", ...],
     "non_functional_requirements": ["The system should be fast...", ...],
     "tasks": [
-        {{"id": 1, "task": "task description", "status": "pending"}},
+        {{"id": 1, "task": "concrete engineering task description", "status": "pending"}},
         ...
     ]
 }}
@@ -45,30 +59,28 @@ Return ONLY valid JSON, no markdown, no explanation.
             "functional_requirements": parsed.get("functional_requirements", []),
             "non_functional_requirements": parsed.get("non_functional_requirements", [])
         }
+        if not state.get("current_task"):
+            state["project_name"] = state["requirements"]["title"]
         state["tasks"] = parsed.get("tasks", [])
         state["status"] = "REQUIREMENTS_COMPLETED"
         state["logs"].append({
-            "agent": "RequirementAgent",
+            "agent": "Planning Agent",
             "message": f"Generated {len(state['requirements']['user_stories'])} user stories and {len(state['tasks'])} tasks."
         })
     except Exception as e:
-        # Fallback handling in case of LLM error or JSON parse issue
+        state["degraded"] = True
         state["requirements"] = {
-            "title": "Project Specification",
-            "description": user_input,
-            "user_stories": [f"As a user, I want features implemented for: {user_input}"],
-            "functional_requirements": ["Provide API endpoints", "Persist application data"],
-            "non_functional_requirements": ["Maintain fast performance", "Modular design"]
+            "title": state.get("project_name", "Project requirements"),
+            "description": user_input + (f"\n\nFollow-up request: {current_task}" if current_task else ""),
+            "user_stories": [],
+            "functional_requirements": [],
+            "non_functional_requirements": []
         }
-        state["tasks"] = [
-            {"id": 1, "task": "Set up project boilerplate", "status": "pending"},
-            {"id": 2, "task": "Implement core logic", "status": "pending"},
-            {"id": 3, "task": "Write test suite", "status": "pending"}
-        ]
-        state["status"] = "REQUIREMENTS_COMPLETED"
+        state["tasks"] = []
+        state["status"] = "REQUIREMENTS_FAILED"
         state["logs"].append({
-            "agent": "RequirementAgent",
-            "message": f"Requirements parsed with fallback due to notice: {str(e)}"
+            "agent": "Planning Agent",
+            "message": f"Requirements analysis failed; no generic requirements were substituted: {str(e)}"
         })
 
     return state

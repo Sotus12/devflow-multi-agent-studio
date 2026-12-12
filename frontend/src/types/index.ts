@@ -4,6 +4,7 @@ export type AgentStatus = 'working' | 'idle' | 'blocked' | 'completed' | 'failed
 
 export type AgentRole =
   | 'planning'
+  | 'architecture'
   | 'coding'
   | 'review'
   | 'testing'
@@ -47,6 +48,7 @@ export interface FileNode {
   id: string;
   name: string;
   type: 'file' | 'folder';
+  path?: string;
   children?: FileNode[];
   language?: string;
   content?: string;
@@ -66,6 +68,8 @@ export interface RunLogEntry {
 
 export interface WorkflowState {
   projectName: string;
+  previewAvailable?: boolean;
+  runtime?: ProjectRuntime;
   status: 'running' | 'paused' | 'stopped' | 'completed';
   elapsedTime: number; // seconds
   agents: Agent[];
@@ -75,5 +79,16 @@ export interface WorkflowState {
   runLog: RunLogEntry[];
 }
 
-export type EngineeringTab = 'files' | 'chat' | 'activity' | 'runlog';
-export type SidebarItem = 'workspace' | 'files' | 'terminal' | 'preview' | 'settings';
+export interface ProjectRuntime {
+  status: 'stopped' | 'starting' | 'ready' | 'failed';
+  message: string;
+  logs: string;
+  services: Array<{
+    label: string;
+    url: string;
+    ready: boolean;
+  }>;
+}
+
+export type EngineeringTab = 'files' | 'chat' | 'activity' | 'runlog' | 'preview';
+export type SidebarItem = 'workspace' | 'files' | 'terminal' | 'activity';

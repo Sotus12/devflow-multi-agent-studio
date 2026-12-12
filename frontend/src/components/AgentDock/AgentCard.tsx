@@ -2,6 +2,7 @@ import React from 'react';
 import type { Agent } from '../../types';
 import {
   ClipboardList,
+  Network,
   Code2,
   ShieldCheck,
   FlaskConical,
@@ -41,6 +42,7 @@ const statusBadgeBg: Record<string, string> = {
 
 const roleIconMap: Record<string, React.ElementType> = {
   planning: ClipboardList,
+  architecture: Network,
   coding: Code2,
   review: ShieldCheck,
   testing: FlaskConical,

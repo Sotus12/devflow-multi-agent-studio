@@ -4,6 +4,7 @@ import {
   X,
   Sparkles,
   ClipboardList,
+  Network,
   Code2,
   ShieldCheck,
   FlaskConical,
@@ -25,6 +26,7 @@ interface AgentModalProps {
 const roleIconMap: Record<string, React.ElementType> = {
   orchestrator: Sparkles,
   planning: ClipboardList,
+  architecture: Network,
   coding: Code2,
   review: ShieldCheck,
   testing: FlaskConical,
@@ -32,14 +34,15 @@ const roleIconMap: Record<string, React.ElementType> = {
   docs: BookOpen,
 };
 
-const roleModelMap: Record<string, string> = {
-  orchestrator: 'Claude 3.7 Sonnet (Orchestration Engine)',
-  planning: 'Claude 3.7 Sonnet (Reasoning)',
-  coding: 'Claude 3.5 Sonnet (Code Generation)',
-  review: 'GPT-4o (Static Analysis & Review)',
-  testing: 'Claude 3.5 Haiku (Test Runner)',
-  debugging: 'Claude 3.7 Sonnet (Root Cause Debug)',
-  docs: 'GPT-4o Mini (Technical Documentation)',
+const roleDescriptionMap: Record<string, string> = {
+  orchestrator: 'Coordinates handoffs and reports workflow progress.',
+  planning: 'Turns the project brief into requirements and architecture.',
+  architecture: 'Chooses the technology stack, structure, and interfaces.',
+  coding: 'Creates and updates the project source files.',
+  review: 'Reviews generated code and reports quality issues.',
+  testing: 'Runs the project test suite and reports its results.',
+  debugging: 'Helps interpret failures and identify code changes.',
+  docs: 'Documents project setup and generated features.',
 };
 
 export const AgentModal: React.FC<AgentModalProps> = ({
@@ -89,10 +92,10 @@ export const AgentModal: React.FC<AgentModalProps> = ({
             <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
               <div className="flex items-center gap-1.5 text-gray-500 text-[11px] font-medium mb-1">
                 <Cpu size={14} className="text-blue-500" />
-                <span>Underlying Model</span>
+                <span>Agent responsibility</span>
               </div>
               <p className="text-[12px] font-semibold text-gray-800">
-                {roleModelMap[agent.role] || 'Standard LLM'}
+                {roleDescriptionMap[agent.role] || 'Supports the project workflow.'}
               </p>
             </div>
             <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">

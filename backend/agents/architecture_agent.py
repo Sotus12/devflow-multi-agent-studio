@@ -9,39 +9,55 @@ def run_architecture_agent(state: Dict[str, Any]) -> Dict[str, Any]:
     and database schema based on requirements.
     """
     requirements = state.get("requirements", {})
+    original_request = state.get("user_input", "")
+    current_task = state.get("current_task", "")
+    existing_architecture = state.get("architecture", {})
+    existing_files = state.get("generated_files", [])
 
     prompt = f"""
 You are a software architect. Design the system architecture for this project.
 
-Requirements:
+Original project request:
+{original_request}
+
+Current follow-up request (empty for a new project):
+{current_task or "(none)"}
+
+Cumulative requirements:
 {json.dumps(requirements, indent=2)}
 
-Return a JSON object with exactly these keys:
+Existing architecture:
+{json.dumps(existing_architecture, indent=2)}
+
+Existing project file paths:
+{json.dumps(existing_files, indent=2)}
+
+Design an architecture specifically for the requirements above. Return a JSON
+object with exactly these keys:
 {{
     "stack": {{
-        "backend": "FastAPI",
-        "frontend": "React",
-        "database": "SQLite",
-        "testing": "PyTest"
+        "language": "language selected for this project",
+        "framework": "framework selected when useful",
+        "database": "database selected when persistence is required",
+        "testing": "test framework suited to the selected stack"
     }},
-    "structure": ["main.py", "models.py", "database.py", "test_main.py"],
-    "apis": [
-        {{
-            "method": "GET",
-            "path": "/items",
-            "summary": "Get all items",
-            "response": {{"items": "list"}}
-        }}
-    ],
-    "database_schema": [
-        {{
-            "table": "items",
-            "columns": ["id INTEGER PRIMARY KEY", "name TEXT NOT NULL", "done BOOLEAN DEFAULT 0"]
-        }}
-    ]
+    "structure": ["requirements-specific source and configuration paths"],
+    "apis": [],
+    "database_schema": []
 }}
 
-Use ONLY: FastAPI, SQLite, PyTest. Return ONLY valid JSON.
+Choose technologies and files that fit the requested product and user preferences.
+Do not include a database, API, frontend, or boilerplate file unless the
+requirements call for it. Include a relevant test file or test directory when tests apply.
+- For frontend-only or rich interactive web apps (dashboards, trackers, editors, games, multi-view tools), select standalone HTML5/CSS3/JavaScript organized modularly when complex (e.g. `index.html`, `styles.css`, and modular scripts such as `js/state.js`, `js/ui.js`, `script.js` loaded in order via `<script>` tags in `index.html`, using `localStorage` if persistence is needed and zero bundler/React/JSX/npm unless Vite/Node is explicitly requested).
+- For full-stack projects requiring a backend API or database, use Python FastAPI (`main.py` or `backend/main.py` with `app = FastAPI(...)`, `CORSMiddleware`, and Python stdlib `sqlite3` or JSON file persistence so no unconfigured external DB server is needed) + `tests/test_main.py` (using FastAPI `TestClient` + pytest), paired with a standalone HTML/CSS/JS frontend (`index.html`, `style.css`, `script.js`) that calls `const API_BASE = window.API_BASE_URL || "";` so both backend and frontend run seamlessly in DevFlow AI.
+- Document concrete REST API routes (`method`, `path`, `description`) in `apis` and data models/tables in `database_schema` whenever a backend or stateful data store is designed.
+For follow-ups, evolve the existing architecture and preserve its stack and
+working components unless the requested change requires otherwise. Include all
+existing files that remain part of the complete project structure. The
+descriptive values above are type hints only; replace them with concrete,
+requirements-specific values and never return the placeholder text literally.
+Return ONLY valid JSON.
 """
 
     try:
@@ -49,40 +65,29 @@ Use ONLY: FastAPI, SQLite, PyTest. Return ONLY valid JSON.
         response = llm.invoke(prompt)
         raw_content = response.content if hasattr(response, "content") else str(response)
         parsed = parse_json_response(raw_content)
+        if not isinstance(parsed, dict):
+            raise ValueError("Architecture response must be a JSON object.")
+        if not isinstance(parsed.get("stack"), dict):
+            raise ValueError("Architecture response must define a stack object.")
+        structure = parsed.get("structure")
+        if not isinstance(structure, list) or not all(isinstance(path, str) and path for path in structure):
+            raise ValueError("Architecture response must define a list of project file paths.")
+        if not isinstance(parsed.get("apis"), list) or not isinstance(parsed.get("database_schema"), list):
+            raise ValueError("Architecture response must define API and database schema lists.")
 
         state["architecture"] = parsed
         state["status"] = "ARCHITECTURE_COMPLETED"
         state["logs"].append({
-            "agent": "ArchitectureAgent",
+            "agent": "Architecture Agent",
             "message": f"Designed architecture with {len(parsed.get('apis', []))} API endpoints and {len(parsed.get('structure', []))} files."
         })
     except Exception as e:
-        # Fallback architecture
-        fallback_arch = {
-            "stack": {
-                "backend": "FastAPI",
-                "frontend": "React",
-                "database": "SQLite",
-                "testing": "PyTest"
-            },
-            "structure": ["main.py", "models.py", "database.py", "test_main.py"],
-            "apis": [
-                {"method": "GET", "path": "/health", "summary": "Health check"},
-                {"method": "GET", "path": "/items", "summary": "Get items"},
-                {"method": "POST", "path": "/items", "summary": "Create item"}
-            ],
-            "database_schema": [
-                {
-                    "table": "items",
-                    "columns": ["id INTEGER PRIMARY KEY AUTOINCREMENT", "name TEXT NOT NULL"]
-                }
-            ]
-        }
-        state["architecture"] = fallback_arch
-        state["status"] = "ARCHITECTURE_COMPLETED"
+        state["degraded"] = True
+        state["architecture"] = {}
+        state["status"] = "ARCHITECTURE_FAILED"
         state["logs"].append({
-            "agent": "ArchitectureAgent",
-            "message": f"Designed fallback architecture due to notice: {str(e)}"
+            "agent": "Architecture Agent",
+            "message": f"Architecture failed; no generic architecture was substituted: {str(e)}"
         })
 
     return state

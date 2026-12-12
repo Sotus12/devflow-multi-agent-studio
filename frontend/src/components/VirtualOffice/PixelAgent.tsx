@@ -16,6 +16,7 @@ interface PixelAgentProps {
 const roleHairColors: Record<AgentRole, string> = {
   orchestrator: '#92400e',
   planning: '#1e40af',
+  architecture: '#312e81',
   coding: '#065f46',
   review: '#5b21b6',
   testing: '#92400e',
@@ -26,6 +27,7 @@ const roleHairColors: Record<AgentRole, string> = {
 const roleShirtColors: Record<AgentRole, string> = {
   orchestrator: '#d97706',
   planning: '#3b82f6',
+  architecture: '#6366f1',
   coding: '#10b981',
   review: '#8b5cf6',
   testing: '#f59e0b',
@@ -36,6 +38,7 @@ const roleShirtColors: Record<AgentRole, string> = {
 const roleSkinTones: Record<AgentRole, string> = {
   orchestrator: '#e8b88a',
   planning: '#f0c8a0',
+  architecture: '#fde68a',
   coding: '#d4956a',
   review: '#f0c8a0',
   testing: '#c68e5c',

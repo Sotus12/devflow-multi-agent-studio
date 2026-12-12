@@ -3,6 +3,7 @@ import type { Agent } from '../../types';
 import {
   Sparkles,
   ClipboardList,
+  Network,
   Code2,
   ShieldCheck,
   FlaskConical,
@@ -22,6 +23,7 @@ interface CustomVirtualOfficeProps {
 const roleIconMap: Record<string, React.ElementType> = {
   orchestrator: Sparkles,
   planning: ClipboardList,
+  architecture: Network,
   coding: Code2,
   review: ShieldCheck,
   testing: FlaskConical,
@@ -91,6 +93,22 @@ export const CustomVirtualOffice: React.FC<CustomVirtualOfficeProps> = ({
       shirtColor: '#3b82f6',
       skinColor: '#fde68a',
       screenColor: '#60a5fa',
+    },
+    architecture: {
+      deskX: 425,
+      deskY: 540,
+      chairX: 485,
+      chairY: 575,
+      monitorX: 465,
+      monitorY: 530,
+      badgeX: 485,
+      badgeY: 490,
+      bubbleX: 570,
+      bubbleY: 565,
+      hairColor: '#312e81',
+      shirtColor: '#6366f1',
+      skinColor: '#fde68a',
+      screenColor: '#818cf8',
     },
     coding: {
       deskX: 425,
@@ -181,7 +199,7 @@ export const CustomVirtualOffice: React.FC<CustomVirtualOfficeProps> = ({
         <div className="flex items-center gap-2 bg-[#161c28]/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-gray-700/80 shadow-lg pointer-events-auto">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
           <span className="text-[12px] font-semibold text-gray-100 tracking-wide">
-            Custom Pixel Office &bull; 7 Autonomous Agents Active
+            Custom Pixel Office &bull; {agents.length} specialists &bull; {workflowStatus}
           </span>
         </div>
         <div className="flex items-center gap-2 bg-[#161c28]/95 backdrop-blur-md px-3 py-1.5 rounded-full border border-gray-700/80 text-[11px] text-gray-300 pointer-events-auto">
